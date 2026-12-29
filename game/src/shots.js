@@ -1,6 +1,6 @@
-// Screenshot scenes behind ?shot=start|play|end. Each stages a real match
-// position through the world's own rules (stones placed, then physics run
-// forward), so the frame is what a short game really looks like and the
+// Screenshot scenes behind ?shot=start|aim|play|end. Each stages a real
+// match position through the world's own rules (stones placed, then physics
+// run forward), so the frame is what a short game really looks like and the
 // same seed always gives the same frame.
 
 import { MATCH, SHEET, STEP } from './config.js';

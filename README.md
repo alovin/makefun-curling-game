@@ -28,6 +28,11 @@ riding every sliding stone.
   than the rival's best. Scoring gives up the hammer; a blank end keeps it.
 - The rival draws, guards and attempts takeouts, and sweeps its own stones.
 
+Every release is recorded in the match's shot history (end, team, angle,
+weight and curl), and the sweep model — how fast the brushes polish the ice,
+how fast the polish fades, and how much curl a swept line removes — is tuned
+in `game/src/config.js` alongside the sheet geometry and stone physics.
+
 Sound (stone clicks, sweeping, scoring chimes) is synthesised with WebAudio;
 there are no assets and no network requests. Best winning margin is kept in
 localStorage. Press **R** to restart a match.

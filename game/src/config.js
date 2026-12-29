@@ -22,6 +22,13 @@ export const STONE = {
   curl: 11,            // lateral px/s^2 at full spin as the stone slows
   restitution: 0.93,   // stone-on-stone bounce
   stopSpeed: 4,
+  trailCap: 240,       // remembered brush-trail points per sliding stone
+};
+
+export const SWEEP = {
+  heatRate: 2.6,       // how fast sweeping polishes the ice (per second)
+  coolRate: 1.8,       // how fast the polish fades once brushes lift
+  straighten: 0.72,    // fraction of curl a fully swept line removes
 };
 
 export const MATCH = {
@@ -36,6 +43,7 @@ export const SHOT = {
   maxPower: 470,
   drawPower: 300,      // roughly reaches the button unswept
   maxAngle: 0.16,      // radians either side of straight down the sheet
+  spinStep: 0.35,      // A/D curl adjustment per press
 };
 
 export const PALETTE = {

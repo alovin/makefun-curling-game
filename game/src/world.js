@@ -2,7 +2,7 @@
 // Pure simulation: no canvas, no DOM. The renderer reads `world.state`;
 // main.js feeds it shots and sweeping.
 
-import { MATCH, SHEET, SHOT, STONE } from './config.js';
+import { MATCH, SHEET, SHOT, STONE, SWEEP } from './config.js';
 
 export const PHASE_AIM = 'aim';       // waiting for the thrower to release
 export const PHASE_SLIDE = 'slide';   // a stone is moving
@@ -44,6 +44,7 @@ export class World {
       settleTimer: 0,
       time: 0,
       collisions: [],          // {x, y, strength, at} for sound/render flashes
+      shotHistory: [],         // {end, team, angle, power, spin} per release
     };
   }
 
@@ -63,6 +64,7 @@ export class World {
     stone.moving = true;
     s.stones.push(stone);
     s.thrown[team] += 1;
+    s.shotHistory.push({ end: s.end, team, angle, power, spin });
     s.active = stone;
     s.phase = PHASE_SLIDE;
     s.sweepHeat = 0;
@@ -88,7 +90,7 @@ export class World {
   #slide(dt) {
     const s = this.s;
     // Sweeping warms up and cools down; a hot line is a fast, straight line.
-    s.sweepHeat = clamp(s.sweepHeat + (s.sweeping ? dt * 2.6 : -dt * 1.8), 0, 1);
+    s.sweepHeat = clamp(s.sweepHeat + (s.sweeping ? dt * SWEEP.heatRate : -dt * SWEEP.coolRate), 0, 1);
 
     for (const stone of s.stones) {
       if (!stone.moving) continue;
@@ -101,7 +103,7 @@ export class World {
         : STONE.friction;
       // Curl bites harder as the stone slows; sweeping straightens it out.
       const curlScale = clamp(1.25 - speed / SHOT.maxPower, 0.15, 1.1);
-      const curl = stone.spin * STONE.curl * curlScale * (isActive ? 1 - 0.72 * s.sweepHeat : 1);
+      const curl = stone.spin * STONE.curl * curlScale * (isActive ? 1 - SWEEP.straighten * s.sweepHeat : 1);
       const px = -stone.vy / speed, py = stone.vx / speed; // left-hand perpendicular
       stone.vx += px * curl * dt;
       stone.vy += py * curl * dt;
@@ -116,7 +118,7 @@ export class World {
 
       if (isActive) {
         stone.trail.push({ x: stone.x, y: stone.y, heat: s.sweepHeat, at: s.time });
-        if (stone.trail.length > 240) stone.trail.shift();
+        if (stone.trail.length > STONE.trailCap) stone.trail.shift();
       }
       this.#bounds(stone);
     }
@@ -261,7 +263,7 @@ export function predict(angle, power, spin, swept = 0) {
     if (speed <= STONE.stopSpeed) break;
     const friction = lerp(STONE.friction, STONE.sweptFriction, swept);
     const curlScale = clamp(1.25 - speed / SHOT.maxPower, 0.15, 1.1);
-    const curl = spin * STONE.curl * curlScale * (1 - 0.72 * swept);
+    const curl = spin * STONE.curl * curlScale * (1 - SWEEP.straighten * swept);
     vx += (-vy / speed) * curl * dt;
     vy += (vx / speed) * curl * dt;
     const decel = Math.min(friction * dt, speed);
